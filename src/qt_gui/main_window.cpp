@@ -47,7 +47,6 @@ MainWindow::~MainWindow() {
 }
 
 bool MainWindow::Init() {
-    auto start = std::chrono::steady_clock::now();
     // setup ui
     LoadTranslation();
     AddUiWidgets();
@@ -85,16 +84,6 @@ bool MainWindow::Init() {
         auto versionDialog = new VersionDialog(m_gui_settings, this);
         versionDialog->checkUpdatePre(false);
     }
-
-    auto end = std::chrono::steady_clock::now();
-    auto duration = std::chrono::duration_cast<std::chrono::milliseconds>(end - start);
-    statusBar.reset(new QStatusBar);
-    this->setStatusBar(statusBar.data());
-    // Update status bar
-    int numGames = m_game_info->m_games.size();
-    QString statusMessage = tr("Games: ") + QString::number(numGames) + " (" +
-                            QString::number(duration.count()) + "ms)";
-    statusBar->showMessage(statusMessage);
 
     return true;
 }
@@ -1041,10 +1030,6 @@ void MainWindow::RefreshGameTable() {
     m_game_list_frame->PopulateGameList();
     m_game_grid_frame->clearContents();
     m_game_grid_frame->PopulateGameGrid(m_game_info->m_games, false);
-    statusBar->clearMessage();
-    int numGames = m_game_info->m_games.size();
-    QString statusMessage = tr("Games: ") + QString::number(numGames);
-    statusBar->showMessage(statusMessage);
     m_game_list_frame->ToggleColumnVisibility();
 }
 

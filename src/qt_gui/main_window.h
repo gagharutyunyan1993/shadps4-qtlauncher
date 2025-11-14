@@ -102,8 +102,6 @@ private:
     QScopedPointer<GameListFrame> m_game_list_frame;
     QScopedPointer<GameGridFrame> m_game_grid_frame;
     QScopedPointer<ElfViewer> m_elf_viewer;
-    // Status Bar.
-    QScopedPointer<QStatusBar> statusBar;
 
     PSF psf;
 
