@@ -638,6 +638,37 @@ void VersionDialog::LoadInstalledList() {
     const auto& selected_version =
         m_gui_settings->GetValue(gui::vm_versionSelected).toString().toStdString();
 
+    // Update missing codenames for pre-release versions
+    bool versions_updated = false;
+    for (auto& v : versions) {
+        // Only process pre-release/nightly versions with missing or unknown codenames
+        if (v.type == VersionManager::VersionType::Nightly &&
+            (v.codename.empty() || v.codename == "unknown")) {
+
+            // Try to extract commit hash from the path
+            std::filesystem::path version_path(v.path);
+            std::filesystem::path parent_folder = version_path.parent_path();
+            QString folder_name = QString::fromStdString(parent_folder.filename().string());
+
+            // Use regex to find commit hash in folder name
+            // Pattern matches folder names like "Pre-release-shadPS4-2025-11-07-5ddabda2b8fd..."
+            QRegularExpression re("-([a-fA-F0-9]{7,})$");
+            QRegularExpressionMatch match = re.match(folder_name);
+
+            if (match.hasMatch()) {
+                QString full_hash = match.captured(1);
+                QString short_hash = full_hash.left(7);
+                v.codename = short_hash.toStdString();
+                versions_updated = true;
+            }
+        }
+    }
+
+    // Save updated versions back to JSON if any codenames were populated
+    if (versions_updated) {
+        VersionManager::SaveVersionList(versions, path);
+    }
+
     std::sort(versions.begin(), versions.end(), [](const auto& a, const auto& b) {
         auto getOrder = [](int type) {
             switch (type) {
