@@ -4,6 +4,7 @@
 #include "iostream"
 #include "system_error"
 #include "unordered_map"
+#include "vector"
 
 #include "common/config.h"
 #include "common/logging/backend.h"
@@ -21,12 +22,31 @@ void StopProgram() {
     exit(0);
 }
 
-int main(int argc, char* argv[]) {
 #ifdef _WIN32
+// On Windows, use wmain to get UTF-16 arguments and convert them to UTF-8
+int wmain(int argc, wchar_t* argv_w[]) {
+    // Set both console code pages to UTF-8
+    SetConsoleCP(CP_UTF8);
     SetConsoleOutputCP(CP_UTF8);
-#endif
 
+    // Convert wide char arguments to UTF-8 std::strings
+    std::vector<std::string> argv_utf8;
+    std::vector<char*> argv;
+    argv_utf8.reserve(argc);
+    argv.reserve(argc + 1);
+
+    for (int i = 0; i < argc; ++i) {
+        QString arg = QString::fromWCharArray(argv_w[i]);
+        argv_utf8.push_back(arg.toStdString());
+        argv.push_back(const_cast<char*>(argv_utf8[i].c_str()));
+    }
+    argv.push_back(nullptr);
+
+    QApplication a(argc, argv.data());
+#else
+int main(int argc, char* argv[]) {
     QApplication a(argc, argv);
+#endif
 
     QApplication::setDesktopFileName("net.shadps4.qtlauncher");
 
